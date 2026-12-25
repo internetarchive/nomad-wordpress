@@ -1,7 +1,3 @@
-#
-# PREREQUISITES!
-# sudo mkdir -p -m777  /pv/internetarchive-nomad-wordpress  /pv/internetarchive-nomad-wordpress-db
-#
 task "db" {
   driver = "docker"
   lifecycle {
@@ -63,26 +59,31 @@ EOH
 }
 
 
-# task "perms" {
-#   driver = "docker"
-#   lifecycle {
-#     sidecar = false
-#     hook = "prestart"
-#   }
-#   config {
-#     # setup a few dirs we need
-#     image = "alpine"
-#     volumes = ["/pv/${var.CI_PROJECT_PATH_SLUG}:/pv"]
-#     command = "sh"
-#     args    = [
-#       "-cx",
-# <<EOF
-# set +e;
-# mkdir -p  /pv/wp-content/themes;
-# chmod 777 /pv/wp-content/themes;
-# chmod ugo+rwX -R /pv/wp-content/plugins;
-# exit 0;
-# EOF
-#     ]
-#   }
-# }
+
+task "perms" {
+  driver = "docker"
+  lifecycle {
+    sidecar = false
+    hook = "prestart"
+  }
+  config {
+    # setup a few dirs we need
+    image = "alpine"
+    volumes = ["/pv/:/pv"]
+    command = "sh"
+    args    = [
+      "-cx",
+<<EOF
+set +e;
+
+export PV_WP=/pv/internetarchive-nomad-wordpress;
+export PV_DB=/pv/internetarchive-nomad-wordpress-db;
+mkdir -p -m777   $PV_WP  $PV_DB;
+mkdir -p         $PV_WP/wp-content/themes;
+chmod 777        $PV_WP/wp-content/themes;
+chmod ugo+rwX -R $PV_WP/wp-content/plugins;
+exit 0;
+EOF
+    ]
+  }
+}
