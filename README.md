@@ -11,7 +11,7 @@ It deploys two containers in a single nomad `job`, with two containers:
 
 ## Startup help
 To login from the website and do final setup, the easiest way is to visit the site and step through the prompts.
-
+**NOTE** you'll want to do this ASAP after first deploy (so someone *else* doesn't first ;-).
 
 ## Unit testing of the two containers used
 - https://hub.docker.com/_/wordpress
